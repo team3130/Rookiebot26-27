@@ -1,9 +1,8 @@
 package frc.robot.subsystems.intake;
 
 public class IntakeConstants {
-    public String canBus = "rio";
+  public static String canBus = "rio";
 
-    public int leftCanID = 1;
-    public int rightCanID = 2;
-    
+  public static int leftCanID = 1;
+  public static int rightCanID = 2;
 }
