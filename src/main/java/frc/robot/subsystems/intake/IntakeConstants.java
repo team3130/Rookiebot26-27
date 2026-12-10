@@ -6,3 +6,4 @@ public class IntakeConstants {
   public static int leftCanID = 1;
   public static int rightCanID = 2;
 }
+  
