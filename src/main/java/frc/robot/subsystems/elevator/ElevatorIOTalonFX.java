@@ -6,7 +6,6 @@ import com.ctre.phoenix6.controls.DutyCycleOut;
 import com.ctre.phoenix6.controls.Follower;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.MotorAlignmentValue;
-
 import edu.wpi.first.math.filter.Debouncer;
 import edu.wpi.first.math.util.Units;
 import edu.wpi.first.units.measure.AngularVelocity;
@@ -19,9 +18,9 @@ public class ElevatorIOTalonFX implements ElevatorIO {
 
   private final TalonFX rightTalon;
 
-  private final ElevatorConstants constants;
+  private final ElevatorConstants constants = new ElevatorConstants();
 
-   private final StatusSignal<AngularVelocity> leftVelocity;
+  private final StatusSignal<AngularVelocity> leftVelocity;
   private final StatusSignal<Voltage> leftAppliedVolts;
   private final StatusSignal<Current> leftCurrent;
 
@@ -57,7 +56,7 @@ public class ElevatorIOTalonFX implements ElevatorIO {
 
   @Override
   public void updateInputs(ElevatorIOInputs inputs) {
-     var leftStatus = BaseStatusSignal.refreshAll(leftVelocity, leftAppliedVolts, leftCurrent);
+    var leftStatus = BaseStatusSignal.refreshAll(leftVelocity, leftAppliedVolts, leftCurrent);
     var rightStatus = BaseStatusSignal.refreshAll(rightVelocity, rightAppliedVolts, rightCurrent);
 
     inputs.leftConnected = leftConnectedDebounce.calculate(leftStatus.isOK());
@@ -70,5 +69,14 @@ public class ElevatorIOTalonFX implements ElevatorIO {
     inputs.leftCurrentAmps = leftCurrent.getValueAsDouble();
     inputs.rightCurrentAmps = rightCurrent.getValueAsDouble();
   }
-}
 
+  @Override
+  public void moveElevatorUp() {
+    leftTalon.setControl(elevatorRequest.withOutput(-constants.speed));
+  }
+
+  @Override
+  public void moveElevatorDown() {
+    leftTalon.setControl(elevatorRequest.withOutput(constants.speed));
+  }
+}
