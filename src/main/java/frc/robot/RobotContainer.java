@@ -24,6 +24,9 @@ import frc.robot.subsystems.drive.GyroIOPigeon2;
 import frc.robot.subsystems.drive.ModuleIO;
 import frc.robot.subsystems.drive.ModuleIOSim;
 import frc.robot.subsystems.drive.ModuleIOTalonFX;
+import frc.robot.subsystems.intake.Intake;
+import frc.robot.subsystems.intake.IntakeIO;
+import frc.robot.subsystems.intake.IntakeIOTalonFX;
 import frc.robot.subsystems.elevator.Elevator;
 import frc.robot.subsystems.elevator.ElevatorIO;
 
@@ -38,8 +41,6 @@ import org.littletonrobotics.junction.networktables.LoggedDashboardChooser;
 public class RobotContainer {
   // Subsystems
   private final Drive drive;
-  private final Elevator elevator;
-
   // Controller
   private final CommandXboxController controller = new CommandXboxController(0);
 
@@ -61,7 +62,8 @@ public class RobotContainer {
                 new ModuleIOTalonFX(TunerConstants.BackLeft),
                 new ModuleIOTalonFX(TunerConstants.BackRight));
         elevator = new Elevator(newElevatorIOTalonFX());
-        
+        intake = new Intake(new IntakeIOTalonFX());
+
                 // The ModuleIOTalonFXS implementation provides an example implementation for
                 // TalonFXS controller connected to a CANdi with a PWM encoder. The
                 // implementations
@@ -91,7 +93,8 @@ public class RobotContainer {
                         new ModuleIOSim(TunerConstants.BackLeft),
                         new ModuleIOSim(TunerConstants.BackRight));
                 elevator = new Elevator(new ElevatorIO() {});
-                break;
+                intake = new Intake(new IntakeIO() {});
+        break;
         
               default:
                 // Replayed robot, disable IO implementations
@@ -103,7 +106,8 @@ public class RobotContainer {
                         new ModuleIO() {},
                         new ModuleIO() {});
                 elevator = new Elevator(new ElevatorIO() {});
-                break;
+                intake = new Intake(new IntakeIO() {});
+        break;
             }
         
             // Set up auto routines
@@ -172,6 +176,9 @@ public class RobotContainer {
                             new Pose2d(drive.getPose().getTranslation(), Rotation2d.kZero)),
                     drive)
                 .ignoringDisable(true));
+
+    intake.setDefaultCommand(
+        Commands.run(() -> intake.setIntake(controller.getLeftTriggerAxis()), intake));
   }
 
   /**
